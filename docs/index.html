@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AXIS — Real-Time Systems Final Capstone</title>
+<meta name="description" content="AXIS: a dual-core spacecraft attitude-control pipeline. EEL 4775 Real-Time Systems final integration capstone." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+<style>
+  :root{
+    --bg:#0F161C;
+    --panel:#161F27;
+    --panel-2:#1B252E;
+    --line:#2A3742;
+    --text:#D8E4E8;
+    --text-dim:#8CA0AA;
+    --amber:#E8A33D;
+    --amber-dim:#8A6427;
+    --teal:#4FD1C5;
+    --teal-dim:#2E7A72;
+    --danger:#E8623D;
+    --radius:10px;
+    --maxw:920px;
+    --f-display:"JetBrains Mono", ui-monospace, monospace;
+    --f-body:"IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+    --f-data:"IBM Plex Mono", ui-monospace, monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--f-body);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--teal)}
+  a:hover{color:var(--amber)}
+  :focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+
+  /* ---------- Hero: live telemetry readout ---------- */
+  .hero{
+    border-bottom:1px solid var(--line);
+    padding:64px 0 48px;
+    background:
+      linear-gradient(180deg, rgba(232,163,61,.05), transparent 60%),
+      var(--bg);
+  }
+  .eyebrow{
+    font-family:var(--f-data);
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--amber);
+    margin:0 0 14px;
+  }
+  .eyebrow::before{content:"● "; color:var(--amber)}
+  h1{
+    font-family:var(--f-display);
+    font-size:clamp(28px,5vw,44px);
+    font-weight:700;
+    margin:0 0 12px;
+    letter-spacing:-0.01em;
+  }
+  .lede{
+    font-size:18px;
+    color:var(--text-dim);
+    max-width:640px;
+    margin:0 0 36px;
+  }
+
+  .telemetry{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px 24px;
+    font-family:var(--f-data);
+    font-size:14px;
+    overflow-x:auto;
+  }
+  .telemetry .line{white-space:pre; color:var(--text-dim)}
+  .telemetry .line .field{color:var(--teal)}
+  .telemetry .line .warn{color:var(--amber)}
+  .telemetry .cursor{
+    display:inline-block; width:8px; height:14px; background:var(--amber);
+    animation:blink 1.1s steps(1) infinite; vertical-align:-2px;
+  }
+  @keyframes blink{50%{opacity:0}}
+  @media (prefers-reduced-motion: reduce){ .cursor{animation:none} }
+
+  /* ---------- Sections ---------- */
+  section{padding:48px 0; border-bottom:1px solid var(--line)}
+  section:last-of-type{border-bottom:none}
+  .num{
+    font-family:var(--f-data); font-size:13px; color:var(--amber);
+    letter-spacing:.08em;
+  }
+  h2{
+    font-family:var(--f-display);
+    font-size:22px;
+    margin:6px 0 20px;
+    display:flex; align-items:baseline; gap:12px;
+  }
+  h3{font-family:var(--f-display); font-size:16px; margin:24px 0 10px; color:var(--text)}
+  p{margin:0 0 14px; max-width:70ch}
+  .dim{color:var(--text-dim)}
+
+  .video-frame{
+    background:var(--panel);
+    border:1px dashed var(--line);
+    border-radius:var(--radius);
+    aspect-ratio:16/9;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--text-dim);
+    font-family:var(--f-data); font-size:14px;
+    margin:12px 0 8px;
+  }
+
+  .diagram-frame{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:16px;
+    margin:12px 0;
+  }
+  .diagram-frame img{width:100%; height:auto; display:block; border-radius:6px}
+  .diagram-note{
+    font-size:13px; color:var(--amber); font-family:var(--f-data);
+    background:rgba(232,163,61,.08); border:1px solid var(--amber-dim);
+    border-radius:6px; padding:10px 14px; margin-top:10px;
+  }
+
+  table{width:100%; border-collapse:collapse; font-family:var(--f-data); font-size:14px; margin:12px 0}
+  th,td{text-align:left; padding:9px 12px; border-bottom:1px solid var(--line)}
+  th{color:var(--text-dim); font-weight:500; font-size:12px; text-transform:uppercase; letter-spacing:.06em}
+  td.num-cell{color:var(--teal)}
+  tr.total td{border-top:1px solid var(--line); border-bottom:none; padding-top:14px; font-weight:600}
+
+  .badge{
+    display:inline-block; font-family:var(--f-data); font-size:12px;
+    padding:3px 9px; border-radius:99px; border:1px solid var(--teal-dim);
+    color:var(--teal); margin-left:8px;
+  }
+  .badge.pending{border-color:var(--amber-dim); color:var(--amber)}
+
+  .hazard-table td:first-child{color:var(--danger); font-weight:600}
+
+  footer{padding:36px 0 60px; color:var(--text-dim); font-size:14px; font-family:var(--f-data)}
+  footer a{color:var(--text-dim)}
+  footer a:hover{color:var(--amber)}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="wrap">
+    <p class="eyebrow">EEL 4775 · Real-Time Systems · Final Capstone</p>
+    <h1>AXIS</h1>
+    <p class="lede">A dual-core spacecraft attitude-control pipeline that keeps the real-time sensor-to-downlink chain isolated from network and ground-uplink jitter, and degrades safely instead of crashing when tasks race ahead of each other.</p>
+    <div class="telemetry">
+<span class="line">[downlink] seq=<span class="field">0142</span> roll=<span class="field">-518</span> pitch=<span class="field">-228</span> yaw=<span class="field">-23</span> sun=<span class="field">3600</span></span>
+<span class="line">[monitor]  q_depth=<span class="field">0</span> evt=<span class="field">0x00</span> hb: prod=<span class="field">19</span> cons=<span class="field">19</span> coord=<span class="field">19</span> resp=<span class="field">19</span></span>
+<span class="line">[coordinator] responder not ready yet, <span class="warn">skipping notify</span> -- degraded, not crashed<span class="cursor"></span></span>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <section id="overview">
+    <p class="num">01</p>
+    <h2>Project overview</h2>
+    <p>AXIS pushes a toy spacecraft's attitude data through a four-stage pipeline on Core 1 &mdash; producer, consumer, coordinator, responder &mdash; using all three FreeRTOS IPC primitives (queue, event group, direct notification), while Core 0 runs an isolated monitor so a slow web request can never delay the real-time plane. It started as this course's App 5 and became the spine of the final capstone: folded into it is a fourth primitive (mutex) and a priority-inversion demo pulled from an earlier synchronization assignment, re-themed as two fault-response controllers fighting over a shared thruster-command lock.</p>
+    <p class="dim">Tailored for: aerospace / safety-critical. The hazard analysis below and the graceful-degradation path in the demo are both genuine engineering answers to that framing, not retrofitted for the rubric.</p>
+  </section>
+
+  <section id="demo">
+    <p class="num">02</p>
+    <h2>Demo</h2>
+    <div class="video-frame">[ embed demo video here &mdash; YouTube or Wokwi link ]</div>
+    <p class="dim">3:30 walkthrough: theme &amp; system in one sentence, live demo, architecture + task table, induced failure with graceful degradation, what's next.</p>
+  </section>
+
+  <section id="architecture">
+    <p class="num">03</p>
+    <h2>Architecture</h2>
+    <div class="diagram-frame">
+      <img src="assets/concurrency_diagram.svg" alt="AXIS concurrency diagram: producer, consumer, coordinator, responder pipeline plus the mutex-guarded fault-response demo" />
+    </div>
+    <div class="diagram-note">This diagram is still the original App 5 version &mdash; it doesn't yet show the mutex / diag / navcalc / fault-response tasks added for the capstone. Update it before final submission.</div>
+    <p>Core 1 (real-time plane) carries the pipeline plus the capstone's priority-inversion demo. Core 0 (networking plane) runs a read-only serial or web monitor, so nothing on the real-time side ever waits on it.</p>
+  </section>
+
+  <section id="timing">
+    <p class="num">04</p>
+    <h2>Tasks &amp; timing (WCET evidence)</h2>
+    <p class="dim">Periods are known from the code. WCET (C) values marked <span class="badge">measured</span> come from real Wokwi runs; values marked <span class="badge pending">measure</span> still need a profiling pass before this table is submission-ready &mdash; don't estimate these, go run the harness.</p>
+    <table>
+      <thead><tr><th>Task</th><th>Period T</th><th>WCET C</th><th>Status</th><th>Priority</th></tr></thead>
+      <tbody>
+        <tr><td>producer</td><td class="num-cell">50 ms</td><td class="num-cell">&mdash;</td><td><span class="badge pending">measure</span></td><td>8</td></tr>
+        <tr><td>consumer</td><td class="num-cell">~50 ms (event-driven)</td><td class="num-cell">&mdash;</td><td><span class="badge pending">measure</span></td><td>8</td></tr>
+        <tr><td>coordinator</td><td class="num-cell">~50 ms (event-driven)</td><td class="num-cell">&mdash;</td><td><span class="badge pending">measure</span></td><td>9</td></tr>
+        <tr><td>responder</td><td class="num-cell">notify-driven</td><td class="num-cell">&mdash;</td><td><span class="badge pending">measure</span></td><td>12</td></tr>
+        <tr><td>diag (L)</td><td class="num-cell">2000 ms</td><td class="num-cell">~100&ndash;190 ms</td><td><span class="badge">measured</span></td><td>5</td></tr>
+        <tr><td>navcalc (M)</td><td class="num-cell">300 ms</td><td class="num-cell">&mdash;</td><td><span class="badge pending">measure</span></td><td>10</td></tr>
+        <tr><td>fault-pri / fault-bak (H)</td><td class="num-cell">3000 ms</td><td class="num-cell">&mdash;</td><td><span class="badge pending">measure</span></td><td>14</td></tr>
+        <tr><td>serial/web monitor</td><td class="num-cell">1000 ms</td><td class="num-cell">&mdash;</td><td><span class="badge pending">measure</span></td><td>4</td></tr>
+      </tbody>
+    </table>
+    <p>Total utilization U = <span class="dim">[ fill in once every WCET is measured ]</span> &mdash; check against the RM bound before calling this feasible.</p>
+
+    <h3>Priority-inversion result (mutex mode, USE_PI_MUTEX=1)</h3>
+    <table>
+      <thead><tr><th>diag hold</th><th>fault wait</th><th>bounded?</th></tr></thead>
+      <tbody>
+        <tr><td class="num-cell">95,981 &micro;s</td><td class="num-cell">67,059 / 49,164 &micro;s</td><td>yes</td></tr>
+        <tr><td class="num-cell">117,623 &micro;s</td><td class="num-cell">55,720 &micro;s</td><td>yes</td></tr>
+        <tr><td class="num-cell">175,699 &micro;s</td><td class="num-cell">49,108 / 31,233 &micro;s</td><td>yes</td></tr>
+      </tbody>
+    </table>
+    <p class="dim">Every capture stayed bounded under diag's hold time, as priority inheritance guarantees. Semaphore-mode (no inheritance) comparison was noisier &mdash; see the README for the honest writeup on why that run didn't cleanly isolate the effect.</p>
+  </section>
+
+  <section id="hazards">
+    <p class="num">05</p>
+    <h2>Hazard analysis</h2>
+    <table class="hazard-table">
+      <thead><tr><th>Hazard</th><th>Effect</th><th>Mitigation</th></tr></thead>
+      <tbody>
+        <tr><td>Responder handle races ahead of creation</td><td>NULL-notify assert, boot-time crash</td><td>Null-guard in coordinator_task and button_isr &mdash; skips one notify instead of crashing</td></tr>
+        <tr><td>Two fault-response tasks race on shared counter</td><td>Lost update, undercounted commands</td><td>thruster_mux (mutex) serializes access; INDUCE_RACE=1 demonstrates the failure on demand</td></tr>
+        <tr><td>Priority inversion on thruster_mux</td><td>High-priority fault response delayed by low-priority diagnostics</td><td>Mutex with priority inheritance bounds the wait to L's remaining critical section</td></tr>
+        <tr><td>Queue overflow under sensor burst</td><td>Stale attitude data displaces fresh data, or fresh data is dropped</td><td>Drop-oldest policy: newest sample always wins a slot (see README §Queue contract)</td></tr>
+        <tr><td>Web server jitter on Core 0</td><td>Could delay real-time tasks if shared with Core 1</td><td>Web/serial monitor pinned to Core 0, read-only, no IPC objects of its own</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="readme">
+    <p class="num">06</p>
+    <h2>Full README</h2>
+    <p>The complete engineering writeup &mdash; queue contract, the real NULL-handle bug and how it was actually found, the Wokwi watchdog timing bug, the mutex/priority-inversion fold-in, and the honor code &mdash; lives in <a href="../README.md">README.md</a> at the repo root.</p>
+  </section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    Josiah Lopez &middot; EEL 4775 Real-Time Systems, Summer 2026 &middot; <a href="https://wokwi.com/projects/469999389788338177">Wokwi project</a>
+  </div>
+</footer>
+
+</body>
+</html>
