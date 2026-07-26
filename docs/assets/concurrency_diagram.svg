@@ -1,0 +1,159 @@
+<svg viewBox="0 0 900 900" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#333"/>
+    </marker>
+    <marker id="arrowRed" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#c0392b"/>
+    </marker>
+    <marker id="arrowPurple" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#6a3d9a"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="900" height="900" fill="#fafafa"/>
+
+  <!-- Core 0 region -->
+  <rect x="20" y="20" width="230" height="860" rx="10" fill="#eaf4ff" stroke="#3477c9" stroke-width="1.5"/>
+  <text x="135" y="45" text-anchor="middle" font-size="16" font-weight="bold" fill="#1f4e79">Core 0</text>
+  <text x="135" y="63" text-anchor="middle" font-size="11" fill="#1f4e79">(networking / observability)</text>
+
+  <rect x="45" y="270" width="180" height="70" rx="8" fill="#ffffff" stroke="#3477c9" stroke-width="1.5"/>
+  <text x="135" y="300" text-anchor="middle" font-size="13" font-weight="bold">serial_monitor_task</text>
+  <text x="135" y="317" text-anchor="middle" font-size="11">/ webmonitor_task</text>
+  <text x="135" y="332" text-anchor="middle" font-size="10" fill="#555">prio 4, 1 Hz poll</text>
+
+  <!-- Core 1 region -->
+  <rect x="280" y="20" width="600" height="860" rx="10" fill="#fff3e6" stroke="#c9761a" stroke-width="1.5"/>
+  <text x="580" y="45" text-anchor="middle" font-size="16" font-weight="bold" fill="#8a4b0a">Core 1 (real-time plane)</text>
+
+  <!-- aocs_sample_task -->
+  <rect x="310" y="80" width="200" height="80" rx="8" fill="#ffffff" stroke="#c9761a" stroke-width="1.5"/>
+  <text x="410" y="108" text-anchor="middle" font-size="13" font-weight="bold">aocs_sample_task</text>
+  <text x="410" y="124" text-anchor="middle" font-size="10">(producer)</text>
+  <text x="410" y="140" text-anchor="middle" font-size="10" fill="#555">prio 8, 20 Hz</text>
+  <text x="410" y="153" text-anchor="middle" font-size="10" fill="#555">gyro + sun sample</text>
+
+  <!-- attitude_update_task -->
+  <rect x="570" y="80" width="200" height="80" rx="8" fill="#ffffff" stroke="#c9761a" stroke-width="1.5"/>
+  <text x="670" y="108" text-anchor="middle" font-size="13" font-weight="bold">attitude_update_task</text>
+  <text x="670" y="124" text-anchor="middle" font-size="10">(consumer)</text>
+  <text x="670" y="140" text-anchor="middle" font-size="10" fill="#555">prio 8</text>
+  <text x="670" y="153" text-anchor="middle" font-size="10" fill="#555">integrates roll/pitch/yaw</text>
+
+  <!-- Queue -->
+  <rect x="440" y="200" width="200" height="50" rx="6" fill="#fff9c4" stroke="#b3a125" stroke-width="1.5"/>
+  <text x="540" y="222" text-anchor="middle" font-size="12" font-weight="bold">data_q</text>
+  <text x="540" y="238" text-anchor="middle" font-size="10">depth 8, drop-oldest</text>
+
+  <!-- Event group -->
+  <rect x="440" y="290" width="200" height="55" rx="6" fill="#e8f8e8" stroke="#2e8b2e" stroke-width="1.5"/>
+  <text x="540" y="312" text-anchor="middle" font-size="12" font-weight="bold">evt_group</text>
+  <text x="540" y="328" text-anchor="middle" font-size="10">PRODUCED | PROCESSED</text>
+  <text x="540" y="341" text-anchor="middle" font-size="9" fill="#555">wait-for-ALL rendezvous</text>
+
+  <!-- downlink_coordinator_task -->
+  <rect x="440" y="390" width="200" height="70" rx="8" fill="#ffffff" stroke="#c9761a" stroke-width="1.5"/>
+  <text x="540" y="416" text-anchor="middle" font-size="13" font-weight="bold">downlink_coordinator</text>
+  <text x="540" y="432" text-anchor="middle" font-size="10">prio 9 — builds packet</text>
+  <text x="540" y="447" text-anchor="middle" font-size="10" fill="#555">on both bits set</text>
+
+  <!-- downlink_responder_task -->
+  <rect x="440" y="500" width="200" height="80" rx="8" fill="#ffffff" stroke="#c9761a" stroke-width="1.5"/>
+  <text x="540" y="527" text-anchor="middle" font-size="13" font-weight="bold">downlink_responder</text>
+  <text x="540" y="543" text-anchor="middle" font-size="10">prio 12 (highest)</text>
+  <text x="540" y="558" text-anchor="middle" font-size="10" fill="#555">notify-bit dispatch:</text>
+  <text x="540" y="571" text-anchor="middle" font-size="9" fill="#555">DOWNLINK | EMERGENCY</text>
+
+  <!-- Button / ISR -->
+  <rect x="720" y="500" width="140" height="80" rx="8" fill="#fdecea" stroke="#c0392b" stroke-width="1.5"/>
+  <text x="790" y="527" text-anchor="middle" font-size="12" font-weight="bold">button_isr</text>
+  <text x="790" y="543" text-anchor="middle" font-size="10">GPIO 18</text>
+  <text x="790" y="558" text-anchor="middle" font-size="9" fill="#555">ground uplink</text>
+  <text x="790" y="571" text-anchor="middle" font-size="9" fill="#555">(debounced 200ms)</text>
+
+  <!-- Arrows -->
+  <path d="M410,160 L410,200 L440,220" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="420" y="185" font-size="9" fill="#555">xQueueSend</text>
+
+  <path d="M540,250 L540,290" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="548" y="272" font-size="9" fill="#555">SetBits(PRODUCED)</text>
+
+  <path d="M640,220 L670,160" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="648" y="195" font-size="9" fill="#555">xQueueReceive</text>
+
+  <path d="M670,160 Q 700,230 640,300" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="695" y="240" font-size="9" fill="#555">SetBits(PROCESSED)</text>
+
+  <path d="M540,345 L540,390" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="548" y="372" font-size="9" fill="#555">WaitBits(ALL)</text>
+
+  <path d="M540,460 L540,500" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="552" y="485" font-size="9" fill="#333" font-weight="bold">xTaskNotify(DOWNLINK)</text>
+
+  <path d="M720,540 L640,540" fill="none" stroke="#c0392b" stroke-width="2" marker-end="url(#arrowRed)"/>
+  <text x="645" y="533" font-size="9" fill="#c0392b" font-weight="bold">NotifyFromISR(EMERGENCY)</text>
+
+  <path d="M225,305 L310,120" fill="none" stroke="#3477c9" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+  <text x="240" y="220" font-size="9" fill="#3477c9">uxQueueMessagesWaiting /</text>
+  <text x="240" y="233" font-size="9" fill="#3477c9">xEventGroupGetBits / hb_*</text>
+
+  <!-- Legend -->
+  <rect x="45" y="410" width="180" height="150" rx="8" fill="#ffffff" stroke="#999" stroke-width="1"/>
+  <text x="60" y="430" font-size="11" font-weight="bold">Legend</text>
+  <line x1="60" y1="445" x2="90" y2="445" stroke="#333" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="96" y="449" font-size="10">queue / event bits</text>
+  <line x1="60" y1="465" x2="90" y2="465" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="96" y="469" font-size="10">direct notification</text>
+  <line x1="60" y1="485" x2="90" y2="485" stroke="#c0392b" stroke-width="2" marker-end="url(#arrowRed)"/>
+  <text x="96" y="489" font-size="10">ISR notification</text>
+  <line x1="60" y1="505" x2="90" y2="505" stroke="#3477c9" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+  <text x="96" y="509" font-size="10">monitor reads (Core 0)</text>
+  <text x="60" y="535" font-size="9" fill="#555">Solid box = FreeRTOS task</text>
+  <text x="60" y="548" font-size="9" fill="#555">Rounded fill = IPC object</text>
+
+  <!-- ============================================================
+       CAPSTONE ADDITION — mutex + priority-inversion demo
+       ============================================================ -->
+  <line x1="290" y1="605" x2="870" y2="605" stroke="#c9761a" stroke-width="1" stroke-dasharray="2,3"/>
+  <rect x="290" y="618" width="580" height="24" rx="4" fill="#f3e9fb" stroke="#6a3d9a" stroke-width="1"/>
+  <text x="580" y="635" text-anchor="middle" font-size="12" font-weight="bold" fill="#5a2d8a">Capstone addition — mutex + priority-inversion demo (folded in from App 4)</text>
+
+  <!-- thruster_mux resource -->
+  <rect x="440" y="660" width="200" height="55" rx="6" fill="#f3e9fb" stroke="#6a3d9a" stroke-width="1.5"/>
+  <text x="540" y="682" text-anchor="middle" font-size="12" font-weight="bold" fill="#5a2d8a">thruster_mux</text>
+  <text x="540" y="697" text-anchor="middle" font-size="9" fill="#5a2d8a">mutex (PI) or binary sem —</text>
+  <text x="540" y="709" text-anchor="middle" font-size="9" fill="#5a2d8a">USE_PI_MUTEX toggle</text>
+
+  <!-- diag_sweep_task (L) -->
+  <rect x="300" y="750" width="180" height="80" rx="8" fill="#ffffff" stroke="#6a3d9a" stroke-width="1.5"/>
+  <text x="390" y="775" text-anchor="middle" font-size="13" font-weight="bold">diag_sweep_task</text>
+  <text x="390" y="791" text-anchor="middle" font-size="10">(L) prio 5</text>
+  <text x="390" y="806" text-anchor="middle" font-size="9" fill="#555">holds lock ~100-190ms</text>
+  <text x="390" y="819" text-anchor="middle" font-size="9" fill="#555">during diagnostic sweep</text>
+
+  <!-- nav_calc_task (M) -->
+  <rect x="300" y="845" width="180" height="45" rx="8" fill="#ffffff" stroke="#6a3d9a" stroke-width="1.5"/>
+  <text x="390" y="864" text-anchor="middle" font-size="12" font-weight="bold">nav_calc_task</text>
+  <text x="390" y="879" text-anchor="middle" font-size="9" fill="#555">(M) prio 10 — no lock, pure CPU</text>
+
+  <!-- fault_response_task x2 (H) -->
+  <rect x="700" y="750" width="180" height="80" rx="8" fill="#ffffff" stroke="#6a3d9a" stroke-width="1.5"/>
+  <text x="790" y="775" text-anchor="middle" font-size="13" font-weight="bold">fault_response_task</text>
+  <text x="790" y="791" text-anchor="middle" font-size="10">(H) x2, prio 14</text>
+  <text x="790" y="806" text-anchor="middle" font-size="9" fill="#555">fault-pri / fault-bak —</text>
+  <text x="790" y="819" text-anchor="middle" font-size="9" fill="#555">safe vehicle, bump counter</text>
+
+  <!-- Arrows for capstone section -->
+  <path d="M480,780 L440,690" fill="none" stroke="#6a3d9a" stroke-width="1.5" marker-end="url(#arrowPurple)"/>
+  <text x="440" y="740" font-size="9" fill="#6a3d9a">xSemaphoreTake/Give</text>
+
+  <path d="M700,780 L640,690" fill="none" stroke="#6a3d9a" stroke-width="1.5" marker-end="url(#arrowPurple)"/>
+  <text x="655" y="740" font-size="9" fill="#6a3d9a">xSemaphoreTake</text>
+
+  <path d="M390,845 Q 350,800 390,750" fill="none" stroke="#6a3d9a" stroke-width="1.2" stroke-dasharray="3,3"/>
+  <text x="220" y="800" font-size="9" fill="#6a3d9a">no lock — only preempts L</text>
+  <text x="220" y="812" font-size="9" fill="#6a3d9a">when inheritance is OFF</text>
+
+  <text x="580" y="712" text-anchor="middle" font-size="8" fill="#5a2d8a" font-style="italic">bounded wait (PI on) vs. unbounded (PI off) — see task-table.md</text>
+</svg>
